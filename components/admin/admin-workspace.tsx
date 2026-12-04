@@ -643,273 +643,38 @@ export function AdminWorkspace() {
                 </button>
               </div>
             ) : (
-              <>
-                <div className="menu-header">
-                  <p className="menu-sub">
-                    {menu.filter((i) => i.type === "food").length}{" "}
-                    {lang === "am" ? "ምግቦች" : "food"} ·{" "}
-                    {menu.filter((i) => i.type === "drink").length}{" "}
-                    {lang === "am" ? "መጠቦች" : "drinks"}
-                  </p>
-                  <button
-                    className="button primary menu-add-btn"
-                    onClick={() => {
-                      setEditingMenu(null);
-                      const firstCat = categories.find(
-                        (c) => c.type === menuSection,
-                      );
-                      setSelectedCategory(firstCat?.id || "");
-                      setMenuType("non-fasting");
-                      setSizes([]);
-                      setAddons([]);
-                      setImagePreview("");
-                      setModal("menu");
-                    }}
-                  >
-                    <Plus size={17} />
-                    {t("addItem")}
-                  </button>
-                </div>
-                <div className="menu-controls">
-                  <div
-                    className={`menu-section-segmented segmented two-segments ${menuSection === "drink" ? "segment-second" : "segment-first"}`}
-                    role="group"
-                    aria-label={t("menuFilter")}
-                  >
-                    <span className="segment-pill" aria-hidden="true" />
-                    <button
-                      type="button"
-                      className={menuSection === "food" ? "active" : ""}
-                      aria-pressed={menuSection === "food"}
-                      onClick={() => setMenuSection("food")}
-                    >
-                      {lang === "am" ? "ምግብ" : "Food"}{" "}
-                      <span className="seg-count">
-                        {menu.filter((i) => i.type === "food").length}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      className={menuSection === "drink" ? "active" : ""}
-                      aria-pressed={menuSection === "drink"}
-                      onClick={() => setMenuSection("drink")}
-                    >
-                      {lang === "am" ? "መጠጥ" : "Drink"}{" "}
-                      <span className="seg-count">
-                        {menu.filter((i) => i.type === "drink").length}
-                      </span>
-                    </button>
-                  </div>
-                  <div className="search-field menu-search">
-                    <Search size={16} />
-                    <input
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      placeholder={t("search")}
-                    />
-                  </div>
-                </div>
-                <div className="menu-chip-row fasting-chips">
-                  <div
-                    className="fasting-seg segmented three-segments"
-                    role="group"
-                    aria-label={t("menuFilter")}
-                  >
-                    {(["all", "fasting", "non-fasting"] as const).map(
-                      (filter) => (
-                        <button
-                          key={filter}
-                          type="button"
-                          className={menuFilter === filter ? "active" : ""}
-                          aria-pressed={menuFilter === filter}
-                          onClick={() => setMenuFilter(filter)}
-                        >
-                          {t(
-                            filter === "all"
-                              ? "all"
-                              : filter === "fasting"
-                                ? "fasting"
-                                : "nonFasting",
-                          )}
-                        </button>
-                      ),
-                    )}
-                  </div>
-                </div>
-                <div className="menu-chip-row cat-chips">
-                  <button
-                    type="button"
-                    className={`menu-chip${filterCategory === "all" ? " active" : ""}`}
-                    onClick={() => setFilterCategory("all")}
-                  >
-                    {t("all")}
-                  </button>
-                  {categories
-                    .filter((c) => c.type === menuSection)
-                    .map((c) => (
-                      <button
-                        type="button"
-                        className={`menu-chip${filterCategory === c.id ? " active" : ""}`}
-                        key={c.id}
-                        onClick={() => setFilterCategory(c.id)}
-                      >
-                        {lang === "am" && c.nameAm ? c.nameAm : c.nameEn}
-                      </button>
-                    ))}
-                </div>
-                <div className="menu-list">
-                  {menu.filter(
-                    (item) =>
-                      item.type === menuSection &&
-                      (filterCategory === "all" ||
-                        item.categoryId === filterCategory) &&
-                      (lang === "am" && item.nameAm ? item.nameAm : item.nameEn)
-                        .toLowerCase()
-                        .includes(search.toLowerCase()) &&
-                      (menuFilter === "all" ||
-                        (menuFilter === "fasting"
-                          ? item.fasting
-                          : !item.fasting)),
-                  ).length === 0 ? (
-                    <div className="empty-state menu-empty">
-                      <strong>
-                        {lang === "am" ? "ምንም አልተገኘም" : "No items found"}
-                      </strong>
-                      <button
-                        className="button subtle"
-                        onClick={() => {
-                          setSearch("");
-                          setMenuFilter("all");
-                          setFilterCategory("all");
-                        }}
-                      >
-                        {lang === "am" ? "አጣራ አጽዳ" : "Clear filters"}
-                      </button>
-                    </div>
-                  ) : (
-                    (() => {
-                      const filtered = menu.filter(
-                        (item) =>
-                          item.type === menuSection &&
-                          (filterCategory === "all" ||
-                            item.categoryId === filterCategory) &&
-                          (lang === "am" && item.nameAm
-                            ? item.nameAm
-                            : item.nameEn
-                          )
-                            .toLowerCase()
-                            .includes(search.toLowerCase()) &&
-                          (menuFilter === "all" ||
-                            (menuFilter === "fasting"
-                              ? item.fasting
-                              : !item.fasting)),
-                      );
-                      const grouped: Record<string, AdminMenuItem[]> = {};
-                      for (const it of filtered) {
-                        const k = it.categoryId;
-                        (grouped[k] ??= []).push(it);
-                      }
-                      return Object.entries(grouped).map(([catId, items]) => {
-                        const cat = categories.find((c) => c.id === catId);
-                        return (
-                          <div className="menu-group" key={catId}>
-                            <div className="menu-group-head">
-                              {cat
-                                ? lang === "am" && cat.nameAm
-                                  ? cat.nameAm
-                                  : cat.nameEn
-                                : catId}{" "}
-                              <span>{items.length}</span>
-                            </div>
-                            {items.map((item) => {
-                              const name =
-                                lang === "am" && item.nameAm
-                                  ? item.nameAm
-                                  : item.nameEn;
-                              return (
-                                <motion.div
-                                  layout
-                                  className={`menu-card ${!item.available ? "sold-out" : ""}`}
-                                  key={item.id}
-                                >
-                                  <div className="menu-card-thumb">
-                                    {item.imageUrl ? (
-                                      <img
-                                        src={item.imageUrl}
-                                        alt=""
-                                        loading="lazy"
-                                      />
-                                    ) : (
-                                      <FileImage size={18} />
-                                    )}
-                                  </div>
-                                  <div className="menu-card-info">
-                                    <strong>{name}</strong>
-                                    <span>
-                                      {money(item.price)}
-                                      {item.fasting && (
-                                        <em className="fasting-tag">
-                                          {t("fasting")}
-                                        </em>
-                                      )}
-                                      {!item.available && (
-                                        <em className="sold-out-badge">
-                                          Sold out
-                                        </em>
-                                      )}
-                                    </span>
-                                  </div>
-                                  <div className="menu-card-actions">
-                                    <label
-                                      className="switch-label"
-                                      aria-label={t("available")}
-                                    >
-                                      <input
-                                        type="checkbox"
-                                        checked={item.available}
-                                        onChange={() => toggleAvailable(item)}
-                                      />
-                                      <span className="switch-track" />
-                                    </label>
-                                    <small className="switch-state">
-                                      {item.available
-                                        ? lang === "am"
-                                          ? "ይገኛል"
-                                          : "Available"
-                                        : lang === "am"
-                                          ? "አልቋል"
-                                          : "Sold out"}
-                                    </small>
-                                    <button
-                                      className="button subtle row-edit"
-                                      aria-label={t("edit")}
-                                      onClick={() => {
-                                        setEditingMenu(item);
-                                        setSelectedCategory(item.categoryId);
-                                        setMenuType(
-                                          item.fasting
-                                            ? "fasting"
-                                            : "non-fasting",
-                                        );
-                                        setSizes(item.sizes || []);
-                                        setAddons(item.addOns || []);
-                                        setImagePreview(item.imageUrl || "");
-                                        setModal("menu");
-                                      }}
-                                    >
-                                      <Pencil size={15} />
-                                    </button>
-                                  </div>
-                                </motion.div>
-                              );
-                            })}
-                          </div>
-                        );
-                      });
-                    })()
-                  )}
-                </div>
-              </>
+              <MenuList
+                items={menu}
+                categories={categories}
+                loading={menuLoading}
+                error={!!menuError}
+                lang={lang}
+                onEdit={(item) => {
+                  const it = item as AdminMenuItem;
+                  setEditingMenu(it);
+                  setSelectedCategory(it.categoryId);
+                  setMenuType(it.fasting ? "fasting" : "non-fasting");
+                  setSizes(it.sizes || []);
+                  setAddons(it.addOns || []);
+                  setImagePreview(it.imageUrl || "");
+                  setModal("menu");
+                }}
+                onAdd={() => {
+                  setEditingMenu(null);
+                  const firstCat = categories.find(
+                    (c) => c.type === menuSection,
+                  );
+                  setSelectedCategory(firstCat?.id || "");
+                  setMenuType("non-fasting");
+                  setSizes([]);
+                  setAddons([]);
+                  setImagePreview("");
+                  setModal("menu");
+                }}
+                onToggleAvailable={(item) => toggleAvailable(item as AdminMenuItem)}
+                onManageCategories={() => setCategoryDialog(true)}
+                onRetry={fetchMenu}
+              />
             )}
             {toast && <div className="login-notice">{toast}</div>}
           </section>

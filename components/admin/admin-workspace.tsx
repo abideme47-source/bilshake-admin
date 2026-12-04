@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation"
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, ChevronUp, CirclePlus, Clock3, FileImage, MapPin, Minus, Pencil, Plus, ReceiptText, Search, ShoppingBag, UtensilsCrossed, X } from "lucide-react"
 import { initialBanners, type Banner, type MenuOption } from "@/lib/admin-mock"
 import { SalesDashboard } from "@/components/admin/sales-dashboard"
+import MenuList from "@/components/admin/menu-list"
 import { type Language, type TranslationKey } from "@/data/admin-translations"
 import { useAdminLocale } from "@/components/admin/admin-locale"
 

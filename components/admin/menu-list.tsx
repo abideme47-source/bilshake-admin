@@ -72,9 +72,8 @@ export default function MenuList({
 
   return (
     <div className="mt-panel">
-      <div className="mt-header">
-        <h1 className="mt-title">Menu</h1>
-        <div className="mt-header-actions">
+       <div className="mt-header">
+         <div className="mt-header-actions">
           <div className="mt-search">
             <input
               value={search}

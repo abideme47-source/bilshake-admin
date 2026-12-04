@@ -671,7 +671,9 @@ export function AdminWorkspace() {
                   setImagePreview("");
                   setModal("menu");
                 }}
-                onToggleAvailable={(item) => toggleAvailable(item as AdminMenuItem)}
+                onToggleAvailable={(item) =>
+                  toggleAvailable(item as AdminMenuItem)
+                }
                 onManageCategories={() => setCategoryDialog(true)}
                 onRetry={fetchMenu}
               />

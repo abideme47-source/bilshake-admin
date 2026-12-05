@@ -132,13 +132,6 @@ export default function MenuList({
             Non-fasting
           </button>
         </div>
-        <div className="mt-search-mobile">
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search"
-          />
-        </div>
       </div>
       <div className="mt-chips">
         <button
@@ -158,9 +151,6 @@ export default function MenuList({
             {lang === "am" && c.nameAm ? c.nameAm : c.nameEn}
           </button>
         ))}
-        <button type="button" className="mt-cat-manage" onClick={onManageCategories}>
-          Categories
-        </button>
       </div>
       {loading && (
         <div className="mt-skeleton">

@@ -48,6 +48,6 @@
 @media (min-width: 1024px) { .mt-skeleton { grid-template-columns: repeat(4, 1fr); } }
 .mt-sk { background: #f6f5f3; border-radius: 12px; height: 180px; }
 .mt-cat-manage { background: transparent; border: 1px dashed #eae9e6; color: #85847f; }
-.admin-menu-section { width: 100%; max-width: 1280px; margin: -38px auto 0; padding: 0 16px 104px; }
+.admin-main:has(.admin-menu-section) { width: 100%; max-width: 1280px; padding-left: 0; padding-right: 0; }
 @media (min-width: 768px) { .admin-menu-section { padding-left: 24px; padding-right: 24px; } }
 @media (min-width: 1024px) { .admin-menu-section { padding-left: 32px; padding-right: 32px; } }

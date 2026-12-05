@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { ArrowUp, ArrowDown } from "lucide-react"
 import "@/app/admin-banner.css"
 
 type Banner = { id: number; title: string; am: string; from?: string; until?: string; active: boolean; color: string }
@@ -43,6 +44,12 @@ function getBannerStatus(b: Banner, today: Date) {
   if (b.active) return "live"
   return "hidden"
 }
+  const fmtDate = (s: string) => {
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+    if (!m) return s
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+    return `${parseInt(m[3],10)} ${months[parseInt(m[2],10)-1]}`
+  }
   const liveCount = banners.filter((b) => getBannerStatus(b, today) === "live").length
   const hiddenCount = banners.filter((b) => getBannerStatus(b, today) === "hidden").length
   const endedCount = banners.filter((b) => getBannerStatus(b, today) === "ended").length
@@ -57,17 +64,16 @@ function getBannerStatus(b: Banner, today: Date) {
           let statusText = ""
           let statusColor = "#6B655E"
           const st = getBannerStatus(b, today)
-          if (st === "ended") { statusColor = "#A3321A"; statusText = `${t("ended")} ${b.until}` }
-          else if (st === "live") { statusColor = "#2F6B3A"; statusText = b.until ? `Live · till ${b.until}` : "Live" }
+          if (st === "ended") { statusColor = "#A3321A"; statusText = `${t("ended")} ${fmtDate(b.until!)}` }
+          else if (st === "live") { statusColor = "#2F6B3A"; statusText = b.until ? `Live · till ${fmtDate(b.until)}` : "Live" }
           else { statusColor = "#6B655E"; statusText = t("hidden") }
           return (
             <div className="banner-card" key={b.id}>
               <div className="banner-card-top" style={{ background: b.color, minHeight: 92, padding: 16, position: "relative", paddingRight: 106 }}>
-                <h3 className="banner-card-title">{lang === "am" ? b.am : b.title}</h3>
-                <p className="banner-card-sub">{t("lightMeal")}</p>
+                <h3 className="banner-card-title">{lang === "am" && b.am ? b.am : b.title}</h3>
                 <div className="banner-arrows">
-                  <button type="button" className="banner-arrow" onClick={() => onMoveUp(i)} disabled={i === 0} aria-disabled={i === 0} aria-label={t("moveUp")}>↑</button>
-                  <button type="button" className="banner-arrow" onClick={() => onMoveDown(i)} disabled={i === banners.length - 1} aria-disabled={i === banners.length - 1} aria-label={t("moveDown")}>↓</button>
+                  <button type="button" className="banner-arrow" onClick={() => onMoveUp(i)} disabled={i === 0} aria-disabled={i === 0} aria-label={t("moveUp")}><ArrowUp size={20} /></button>
+                  <button type="button" className="banner-arrow" onClick={() => onMoveDown(i)} disabled={i === banners.length - 1} aria-disabled={i === banners.length - 1} aria-label={t("moveDown")}><ArrowDown size={20} /></button>
                 </div>
               </div>
               <div className="banner-card-bottom">
@@ -80,9 +86,10 @@ function getBannerStatus(b: Banner, today: Date) {
           )
         })}
         <button type="button" className="banner-add-card" onClick={onAdd} disabled={banners.length >= max}>
-          {banners.length >= max ? `All ${max} slots are used. Delete one to add a new banner.` : `+ Add banner · ${freeSlots} slots left`}
+          {banners.length >= max ? t("allSlotsUsed") : `${t("addBanner")} · ${freeSlots} ${t("slotsFree")}`}
         </button>
       </div>
+      <p className="banner-note">{t("bannerRotationNotice")}</p>
     </div>
   )
 }

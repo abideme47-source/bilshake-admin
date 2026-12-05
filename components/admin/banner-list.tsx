@@ -18,9 +18,6 @@ type Props = {
   onMoveDown: (i: number) => void
 }
 
-export default function BannerList({ banners, lang, t, onAdd, onEdit, onDelete, onToggle, onMoveUp, onMoveDown }: Props) {
-  const today = new Date()
-  const max = 5
 function parseUntil(s?: string): Date | null {
   if (!s) return null
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s + "T23:59:59")
@@ -44,52 +41,55 @@ function getBannerStatus(b: Banner, today: Date) {
   if (b.active) return "live"
   return "hidden"
 }
-  const fmtDate = (s: string) => {
-    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-    if (!m) return s
-    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
-    return `${parseInt(m[3],10)} ${months[parseInt(m[2],10)-1]}`
-  }
+
+function fmtDate(s: string) {
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) return s
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+  return `${parseInt(m[3], 10)} ${months[parseInt(m[2], 10) - 1]}`
+}
+
+export default function BannerList({ banners, lang, t, onAdd, onEdit, onDelete, onToggle, onMoveUp, onMoveDown }: Props) {
+  const today = new Date()
+  const max = 5
   const liveCount = banners.filter((b) => getBannerStatus(b, today) === "live").length
   const hiddenCount = banners.filter((b) => getBannerStatus(b, today) === "hidden").length
   const endedCount = banners.filter((b) => getBannerStatus(b, today) === "ended").length
   const freeSlots = max - banners.length
 
   return (
-    <div className="admin-banner-section">
-      <p className="banner-summary">{liveCount} live · {hiddenCount} hidden{endedCount > 0 ? ` · ${endedCount} ended` : ""} · {freeSlots} slots free</p>
-      <div className="banner-grid">
-        {banners.map((b, i) => {
-          const ended = getBannerStatus(b, today) === "ended"
-          let statusText = ""
-          let statusColor = "#6B655E"
-          const st = getBannerStatus(b, today)
-          if (st === "ended") { statusColor = "#A3321A"; statusText = `${t("ended")} ${fmtDate(b.until!)}` }
-          else if (st === "live") { statusColor = "#2F6B3A"; statusText = b.until ? `Live · till ${fmtDate(b.until)}` : "Live" }
-          else { statusColor = "#6B655E"; statusText = t("hidden") }
-          return (
-            <div className="banner-card" key={b.id}>
-              <div className="banner-card-top" style={{ background: b.color, minHeight: 92, padding: 16, position: "relative", paddingRight: 106 }}>
-                <h3 className="banner-card-title">{lang === "am" && b.am ? b.am : b.title}</h3>
-                <div className="banner-arrows">
-                  <button type="button" className="banner-arrow" onClick={() => onMoveUp(i)} disabled={i === 0} aria-disabled={i === 0} aria-label={t("moveUp")}><ArrowUp size={20} /></button>
-                  <button type="button" className="banner-arrow" onClick={() => onMoveDown(i)} disabled={i === banners.length - 1} aria-disabled={i === banners.length - 1} aria-label={t("moveDown")}><ArrowDown size={20} /></button>
-                </div>
-              </div>
-              <div className="banner-card-bottom">
-                <span className="banner-status" style={{ color: statusColor, fontWeight: 700, fontSize: 13 }}>{statusText}</span>
-                <button type="button" role="switch" aria-checked={b.active} className={`banner-switch ${b.active ? "on" : "off"}`} onClick={() => onToggle(b)} />
-                <button type="button" className="banner-btn" onClick={() => onEdit(b)}>{t("edit")}</button>
-                <button type="button" className="banner-btn banner-delete" aria-label={t("deleteBanner")} onClick={() => onDelete(b.id)}>×</button>
+    <div className="bn-root">
+      <div className="bn-header">
+        <p className="bn-summary">{liveCount} live · {hiddenCount} hidden{endedCount > 0 ? ` · ${endedCount} ended` : ""} · {freeSlots} slots free</p>
+        <p className="bn-note">{t("bannerRotationNotice")}</p>
+      </div>
+      {banners.map((b, i) => {
+        const st = getBannerStatus(b, today)
+        let statusColor = "#6B655E"
+        let statusText = t("hidden")
+        if (st === "ended") { statusColor = "#A3321A"; statusText = `${t("ended")} ${fmtDate(b.until!)}` }
+        else if (st === "live") { statusColor = "#2F6B3A"; statusText = b.until ? `Live · till ${fmtDate(b.until)}` : "Live" }
+        return (
+          <div className="bn-card" key={b.id}>
+            <div className="bn-art" style={{ background: b.color }}>
+              <h3 className="bn-title">{lang === "am" && b.am ? b.am : b.title}</h3>
+              <div className="bn-arrows">
+                <button type="button" className="bn-arrow" onClick={() => onMoveUp(i)} disabled={i === 0} aria-disabled={i === 0} aria-label={t("moveUp")}><ArrowUp size={20} /></button>
+                <button type="button" className="bn-arrow" onClick={() => onMoveDown(i)} disabled={i === banners.length - 1} aria-disabled={i === banners.length - 1} aria-label={t("moveDown")}><ArrowDown size={20} /></button>
               </div>
             </div>
-          )
-        })}
-        <button type="button" className="banner-add-card" onClick={onAdd} disabled={banners.length >= max}>
-          {banners.length >= max ? t("allSlotsUsed") : `${t("addBanner")} · ${freeSlots} ${t("slotsFree")}`}
-        </button>
-      </div>
-      <p className="banner-note">{t("bannerRotationNotice")}</p>
+            <div className="bn-row">
+              <span className="bn-status" style={{ color: statusColor }}>{statusText}</span>
+              <button type="button" role="switch" aria-checked={b.active} className={`bn-switch ${b.active ? "on" : "off"}`} onClick={() => onToggle(b)} />
+              <button type="button" className="bn-btn" onClick={() => onEdit(b)}>{t("edit")}</button>
+              <button type="button" className="bn-btn bn-delete" aria-label={t("deleteBanner")} onClick={() => onDelete(b.id)}>×</button>
+            </div>
+          </div>
+        )
+      })}
+      <button type="button" className="bn-add" onClick={onAdd} disabled={banners.length >= max}>
+        {banners.length >= max ? t("allSlotsUsed") : `${t("addBanner")} · ${freeSlots} ${t("slotsFree")}`}
+      </button>
     </div>
   )
 }

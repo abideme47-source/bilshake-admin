@@ -1529,7 +1529,6 @@ function BannerPage({
         onMoveDown={(i) => { const arr = [...banners]; if (i < banners.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; setBanners(arr); } }}
       />
 
-      <p className="banner-footnote">{t("bannerRotationNotice")}</p>
-    </section>
+      </section>
   );
 }

@@ -81,9 +81,9 @@ export default function MenuList({
               placeholder="Search"
             />
           </div>
-          <button type="button" className="mt-add-btn" onClick={onAdd}>
-            + Add item
-          </button>
+           <button type="button" className="mt-add-btn" onClick={onAdd}>
+             + Add <span className="add-full">item</span>
+           </button>
         </div>
       </div>
       <div className="mt-controls">

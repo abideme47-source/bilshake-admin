@@ -227,7 +227,7 @@ export default function MenuList({
                   <span className="mt-tile-price">ETB {item.price}</span>
                   {item.fasting && <span className="mt-fasting-badge">Fasting</span>}
                   <div className="mt-tile-switch-row">
-                    <span>{item.available ? "Available" : "Sold out"}</span>
+                    <span className="mt-tile-status">{item.available ? "Available" : "Sold out"}</span>
                     <label
                       className="mt-switch"
                       onClick={(e) => e.stopPropagation()}

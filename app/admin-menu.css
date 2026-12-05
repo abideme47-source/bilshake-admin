@@ -26,9 +26,10 @@
 .mt-sk { background: #f6f5f3; border-radius: 12px; height: 180px; }
 .mt-empty { text-align: center; padding: 40px 20px; color: #85847f; }
 .mt-btn { background: #faf9f8; color: #282825; border: 1px solid #eae9e6; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
-.mt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-@media (min-width: 768px) { .mt-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1024px) { .mt-grid { grid-template-columns: repeat(4, 1fr); } }
+.mt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .mt-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; } }
+@media (min-width: 1024px) { .mt-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); } }
+.mt-tile img { object-fit: cover; }
 .mt-tile { background: #fff; border: 1px solid #eae9e6; border-radius: 12px; padding: 0; text-align: left; color: #282825; cursor: pointer; overflow: hidden; }
 .mt-tile.sold-out .mt-tile-img img { filter: grayscale(1); opacity: 0.4; }
 .mt-tile.sold-out .mt-tile-body { opacity: 0.55; }
@@ -38,7 +39,7 @@
 .mt-sold-badge { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.6); color: #fff; padding: 2px 8px; border-radius: 6px; font-size: 11px; }
 .mt-tile-body { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
 .mt-tile-name { font-size: 13px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.mt-tile-price { font-size: 12px; color: #85847f; }
+.mt-tile-status { font-size: 14px; }
 .mt-fasting-badge { font-size: 10px; background: #f6f5f3; color: #66645f; padding: 2px 6px; border-radius: 4px; align-self: flex-start; }
 .mt-tile-switch-row { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
 .mt-switch { display: inline-flex; align-items: center; cursor: pointer; }

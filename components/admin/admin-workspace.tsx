@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { initialBanners, type Banner, type MenuOption } from "@/lib/admin-mock";
 import { SalesDashboard } from "@/components/admin/sales-dashboard";
+import BannerList from "@/components/admin/banner-list";
 import MenuList from "@/components/admin/menu-list";
 import { type Language, type TranslationKey } from "@/data/admin-translations";
 import { useAdminLocale } from "@/components/admin/admin-locale";
@@ -1516,130 +1517,18 @@ function BannerPage({
   }, [active.length]);
   return (
     <section className="banner-content route-transition">
-      <div
-        className="banner-preview"
-        style={{
-          backgroundColor:
-            active[slide % Math.max(1, active.length)]?.color || "#f4f1ed",
-        }}
-      >
-        <span className="preview-eyebrow">BILSHAKE · {t("restaurant")}</span>
-        <strong>
-          {active.length
-            ? lang === "am"
-              ? active[slide % active.length]?.am
-              : active[slide % active.length]?.title
-            : t("noActiveBanner")}
-        </strong>
-        <span className="preview-sub">{t("lightMeal")}</span>
-        <div className="preview-dots">
-          {active.map((b, i) => (
-            <button
-              key={b.id}
-              aria-label={`${t("showBanner")} ${i + 1}`}
-              onClick={() => setSlide(i)}
-              className={
-                slide % Math.max(1, active.length) === i ? "active" : ""
-              }
-            />
-          ))}
-        </div>
-      </div>
-      <div className="banner-toolbar">
-        <div>
-          <h2>
-            {t("banner")}{" "}
-            <span>
-              {banners.length} {t("of")} 5
-            </span>
-          </h2>
-          <p>
-            {active.length} {t("activeBanners")}
-          </p>
-        </div>
-        <button
-          disabled={banners.length >= 5}
-          className="button primary"
-          onClick={onAdd}
-        >
-          <Plus size={17} />
-          {t("addBanner")}
-        </button>
-      </div>
-      <div className="banner-list">
-        {banners.map((banner, i) => (
-          <div className="banner-row" key={banner.id}>
-            <div
-              className="banner-thumb"
-              style={{ backgroundColor: banner.color }}
-            >
-              <span>{lang === "am" ? banner.am : banner.title}</span>
-            </div>
-            <div className="banner-info">
-              <strong>{lang === "am" ? banner.am : banner.title}</strong>
-              <span>
-                {banner.from &&
-                  `${t("from")} ${formatBannerDate(banner.from, lang)} · `}
-                {banner.until
-                  ? `${t("till")} ${formatBannerDate(banner.until, lang)}`
-                  : t("available")}
-              </span>
-            </div>
-            <label className="switch-label" aria-label={t("available")}>
-              <input
-                type="checkbox"
-                checked={banner.active}
-                onChange={() =>
-                  setBanners(
-                    banners.map((b) =>
-                      b.id === banner.id ? { ...b, active: !b.active } : b,
-                    ),
-                  )
-                }
-              />
-              <span className="switch-track" />
-            </label>
-            <div className="reorder">
-              <button
-                aria-label={t("moveUp")}
-                disabled={i === 0}
-                onClick={() => {
-                  const arr = [...banners];
-                  [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
-                  setBanners(arr);
-                }}
-              >
-                <ArrowUp size={15} />
-              </button>
-              <button
-                aria-label={t("moveDown")}
-                disabled={i === banners.length - 1}
-                onClick={() => {
-                  const arr = [...banners];
-                  [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
-                  setBanners(arr);
-                }}
-              >
-                <ArrowDown size={15} />
-              </button>
-            </div>
-            <button
-              className="button subtle row-edit"
-              onClick={() => onEdit(banner)}
-              aria-label={t("edit")}
-            >
-              {t("edit")}
-            </button>
-            <button
-              className="icon-button muted-icon"
-              onClick={() => onDelete(banner.id)}
-              aria-label={t("deleteBanner")}
-            >
-              <X size={17} />
-            </button>
-          </div>
-        ))}
-      </div>
+      <BannerList
+        banners={banners}
+        lang={lang}
+        t={t}
+        onAdd={onAdd}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onToggle={(b) => setBanners((prev) => prev.map((x) => x.id === b.id ? { ...x, active: !x.active } : x))}
+        onMoveUp={(i) => { const arr = [...banners]; if (i > 0) { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; setBanners(arr); } }}
+        onMoveDown={(i) => { const arr = [...banners]; if (i < banners.length - 1) { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; setBanners(arr); } }}
+      />
+
       <p className="banner-footnote">{t("bannerRotationNotice")}</p>
     </section>
   );

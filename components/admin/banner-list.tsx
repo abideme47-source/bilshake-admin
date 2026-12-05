@@ -18,13 +18,34 @@ type Props = {
 }
 
 export default function BannerList({ banners, lang, t, onAdd, onEdit, onDelete, onToggle, onMoveUp, onMoveDown }: Props) {
-  const max = 5
   const today = new Date()
-  const endOfDay = (d: string) => { const x = new Date(d); x.setHours(23,59,59,999); return x }
-  const isEnded = (b: Banner) => !!b.until && endOfDay(b.until) < today
-  const liveCount = banners.filter((b) => !isEnded(b) && b.active).length
-  const hiddenCount = banners.filter((b) => !isEnded(b) && !b.active).length
-  const endedCount = banners.filter((b) => isEnded(b)).length
+  const max = 5
+function parseUntil(s?: string): Date | null {
+  if (!s) return null
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s + "T23:59:59")
+  const m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,})$/)
+  if (m) {
+    const months: Record<string, number> = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 }
+    const mon = months[m[2].slice(0, 3)]
+    if (mon !== undefined) {
+      const d = new Date()
+      d.setFullYear(d.getFullYear(), mon, parseInt(m[1], 10))
+      d.setHours(23, 59, 59, 999)
+      return d
+    }
+  }
+  return null
+}
+
+function getBannerStatus(b: Banner, today: Date) {
+  const end = parseUntil(b.until)
+  if (end && end < today) return "ended"
+  if (b.active) return "live"
+  return "hidden"
+}
+  const liveCount = banners.filter((b) => getBannerStatus(b, today) === "live").length
+  const hiddenCount = banners.filter((b) => getBannerStatus(b, today) === "hidden").length
+  const endedCount = banners.filter((b) => getBannerStatus(b, today) === "ended").length
   const freeSlots = max - banners.length
 
   return (
@@ -32,12 +53,13 @@ export default function BannerList({ banners, lang, t, onAdd, onEdit, onDelete, 
       <p className="banner-summary">{liveCount} live · {hiddenCount} hidden{endedCount > 0 ? ` · ${endedCount} ended` : ""} · {freeSlots} slots free</p>
       <div className="banner-grid">
         {banners.map((b, i) => {
-          const ended = isEnded(b)
-          let status = "Hidden"
+          const ended = getBannerStatus(b, today) === "ended"
+          let statusText = ""
           let statusColor = "#6B655E"
-          let statusText = t("hidden")
-          if (ended) { status = "Ended"; statusColor = "#A3321A"; statusText = `${t("ended")} ${b.until}` }
-          else if (b.active) { status = "Live"; statusColor = "#2F6B3A"; statusText = b.until ? `Live · till ${b.until}` : "Live" }
+          const st = getBannerStatus(b, today)
+          if (st === "ended") { statusColor = "#A3321A"; statusText = `${t("ended")} ${b.until}` }
+          else if (st === "live") { statusColor = "#2F6B3A"; statusText = b.until ? `Live · till ${b.until}` : "Live" }
+          else { statusColor = "#6B655E"; statusText = t("hidden") }
           return (
             <div className="banner-card" key={b.id}>
               <div className="banner-card-top" style={{ background: b.color, minHeight: 92, padding: 16, position: "relative", paddingRight: 106 }}>

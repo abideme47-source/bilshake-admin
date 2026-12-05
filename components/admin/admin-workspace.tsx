@@ -479,42 +479,38 @@ export function AdminWorkspace() {
 
   return (
     <div className="admin-shell" lang={lang}>
-      <header className="topbar">
-        <div
-          className={`language language-${lang}`}
-          role="group"
-          aria-label={t("language")}
-        >
-          <span className="segment-pill" aria-hidden="true" />
-          <button
-            type="button"
-            className={lang === "en" ? "selected" : ""}
-            aria-pressed={lang === "en"}
-            onClick={() => setLang("en")}
-          >
-            {lang === "en" && <Check size={12} />}EN
-          </button>
-          <button
-            type="button"
-            className={lang === "am" ? "selected" : ""}
-            aria-pressed={lang === "am"}
-            onClick={() => setLang("am")}
-          >
-            {lang === "am" && <Check size={12} />}አማ
-          </button>
-        </div>
-      </header>
-      <main className="admin-main">
-        <div className="page-heading">
-          <div className="page-title-row">
-            <h1>{title}</h1>
-            {route === "orders" && (
-              <div className="updated">
-                {t("updated")} {lastUpdated}
-              </div>
-            )}
-          </div>
-        </div>
+       <header className="topbar">
+         <h1 className="topbar-title">{title}</h1>
+         <div
+           className={`language language-${lang}`}
+           role="group"
+           aria-label={t("language")}
+         >
+           <span className="segment-pill" aria-hidden="true" />
+           <button
+             type="button"
+             className={lang === "en" ? "selected" : ""}
+             aria-pressed={lang === "en"}
+             onClick={() => setLang("en")}
+           >
+             {lang === "en" && <Check size={12} />}EN
+           </button>
+           <button
+             type="button"
+             className={lang === "am" ? "selected" : ""}
+             aria-pressed={lang === "am"}
+             onClick={() => setLang("am")}
+           >
+             {lang === "am" && <Check size={12} />}áŠ áˆ›
+           </button>
+         </div>
+       </header>
+       <main className="admin-main">
+         {route === "orders" && (
+           <div className="updated top-updated">
+             {t("updated")} {lastUpdated}
+           </div>
+         )}
         {route === "orders" && (
           <section className="route-transition">
             <div className="orders-toolbar">

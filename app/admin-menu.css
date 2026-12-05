@@ -1,4 +1,4 @@
-.mt-panel { background: transparent; color: #282825; padding: 16px 0 0; border: 0; }
+.mt-panel { background: transparent; color: #282825; padding: 0; border: 0; }
 .mt-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
 .mt-title { margin: 0; font-size: 24px; }
 .mt-header-actions { display: flex; gap: 10px; align-items: center; flex: 1; justify-content: flex-end; }
@@ -14,7 +14,7 @@
 .mt-fasting button.active { background: #e87932; color: #fff; }
 .mt-search-mobile { display: none; }
 .mt-search-mobile input { height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #eae9e6; background: #fff; color: #282825; width: 100%; }
-.mt-chips { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; flex-wrap: nowrap; position: sticky; top: 70px; background: #fff; border-bottom: 1px solid #eae9e6; z-index: 5; }
+.mt-chips { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; flex-wrap: nowrap; position: sticky; top: 0; background: #fff; border-bottom: 1px solid #eae9e6; z-index: 5; }
 .mt-chips::after { display: none; }
 .mt-chips::-webkit-scrollbar { display: none; }
 .mt-chips button { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #eae9e6; background: #fff; color: #66645f; font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; flex: 0 0 auto; cursor: pointer; }

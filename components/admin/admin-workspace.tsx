@@ -385,7 +385,7 @@ export function AdminWorkspace() {
         .map((s) => s.trim())
         .filter(Boolean),
       fasting: form.get("fasting") === "on",
-      available: form.get("available") === "on",
+      available: editingMenu ? editingMenu.available : true,
       sortOrder: editingMenu
         ? editingMenu.sortOrder
         : Math.max(0, ...menu.map((m) => m.sortOrder)) + 1,
@@ -985,23 +985,15 @@ export function AdminWorkspace() {
                       defaultValue={editingMenu?.suggestedDrinkIds?.join(", ")}
                     />
                   </label>
-                  <label className="check-row">
-                    <input
-                      type="checkbox"
-                      name="fasting"
-                      defaultChecked={editingMenu?.fasting}
-                    />
-                    {t("fasting")}
-                  </label>
-                  <label className="check-row">
-                    <input
-                      type="checkbox"
-                      name="available"
-                      defaultChecked={editingMenu?.available ?? true}
-                    />
-                    {t("available")}
-                  </label>
-                </section>
+                   <label className="check-row">
+                     <input
+                       type="checkbox"
+                       name="fasting"
+                       defaultChecked={editingMenu?.fasting}
+                     />
+                     {t("fasting")}
+                   </label>
+                 </section>
                 {formError && (
                   <p className="form-error" role="alert">
                     {formError}

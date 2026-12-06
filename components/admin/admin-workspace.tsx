@@ -1014,18 +1014,19 @@ export function AdminWorkspace() {
                     {formError}
                   </p>
                 )}
-                {editingMenu && (
-                  <button
-                    type="button"
-                    className="delete-link"
-                    onClick={() =>
-                      setDeleteConfirm({ kind: "menu", id: editingMenu.id })
-                    }
-                  >
-                    {t("delete")}
-                  </button>
-                )}
-                <div className="modal-actions menu-form-actions">
+                <div className="modal-actions menu-form-actions" style={{ display: "flex", alignItems: "center", width: "100%" }}>
+                  {editingMenu && (
+                    <button
+                      type="button"
+                      className="button danger"
+                      style={{ marginRight: "auto", background: "#B42318", color: "#fff", fontWeight: 600, borderRadius: 12 }}
+                      onClick={() =>
+                        setDeleteConfirm({ kind: "menu", id: editingMenu.id })
+                      }
+                    >
+                      {t("delete")} <span className="delete-word">item</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="button subtle"

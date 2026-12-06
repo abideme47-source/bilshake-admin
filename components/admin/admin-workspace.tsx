@@ -386,7 +386,9 @@ export function AdminWorkspace() {
         .filter(Boolean),
       fasting: form.get("fasting") === "on",
       available: form.get("available") === "on",
-      sortOrder: Number(form.get("sortOrder")) || 0,
+      sortOrder: editingMenu
+        ? editingMenu.sortOrder
+        : Math.max(0, ...menu.map((m) => m.sortOrder)) + 1,
       suggestedDrinkIds: String(form.get("suggestedDrinks") || "")
         .split(",")
         .map((s) => s.trim())
@@ -974,19 +976,10 @@ export function AdminWorkspace() {
                     {uploading && <span>Uploading…</span>}
                   </div>
                 </section>
-                <section className="form-section">
-                  <h3>{lang === "am" ? "ተጨማሪ" : "Extras"}</h3>
-                  <label>
-                    Sort order
-                    <input
-                      name="sortOrder"
-                      type="number"
-                      min="0"
-                      defaultValue={editingMenu?.sortOrder ?? 0}
-                    />
-                  </label>
-                  <label>
-                    Suggested drinks (comma separated drink ids)
+                 <section className="form-section">
+                   <h3>{lang === "am" ? "á‰°áŒ¨áˆ›áˆª" : "Extras"}</h3>
+                   <label>
+                     Suggested drinks (comma separated drink ids)
                     <input
                       name="suggestedDrinks"
                       defaultValue={editingMenu?.suggestedDrinkIds?.join(", ")}

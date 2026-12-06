@@ -1004,12 +1004,13 @@ export function AdminWorkspace() {
                     <button
                       type="button"
                       className="button danger"
-                      style={{ marginRight: "auto", background: "#B42318", color: "#fff", fontWeight: 600, borderRadius: 12 }}
+                      style={{ marginRight: "auto", background: "#B42318", color: "#fff", fontWeight: 600, borderRadius: 12, border: 0 }}
                       onClick={() =>
                         setDeleteConfirm({ kind: "menu", id: editingMenu.id })
                       }
                     >
-                      {t("delete")} <span className="delete-word">item</span>
+                      <span className="delete-full">{t("delete")}</span>
+                    <span className="delete-short">{t("deleteEntry")}</span>
                     </button>
                   )}
                   <button

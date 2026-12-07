@@ -31,6 +31,7 @@ import { initialBanners, type Banner, type MenuOption } from "@/lib/admin-mock";
 import { SalesDashboard } from "@/components/admin/sales-dashboard";
 import BannerList from "@/components/admin/banner-list";
 import MenuList from "@/components/admin/menu-list";
+import DrinkPicker from "@/components/admin/drink-picker";
 import { type Language, type TranslationKey } from "@/data/admin-translations";
 import { useAdminLocale } from "@/components/admin/admin-locale";
 
@@ -182,6 +183,12 @@ export function AdminWorkspace() {
   const [newCatEn, setNewCatEn] = useState("");
   const [newCatAm, setNewCatAm] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [suggestedIds, setSuggestedIds] = useState<string[]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const drinkItems = menu.filter((m) => m.type === "drink");
+  const suggestedDrinks = suggestedIds
+    .map((id) => drinkItems.find((d) => d.id === id))
+    .filter((d): d is AdminMenuItem => Boolean(d));
   const subtotal = menu.reduce(
     (sum, item) => sum + item.price * (counts[item.id] || 0),
     0,
@@ -374,6 +381,8 @@ export function AdminWorkspace() {
     setNewCatMode(false);
     setNewCatEn("");
     setNewCatAm("");
+    setSuggestedIds([]);
+    setPickerOpen(false);
   };
   const saveMenu = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -446,10 +455,7 @@ export function AdminWorkspace() {
       sortOrder: editingMenu
         ? editingMenu.sortOrder
         : Math.max(0, ...menu.map((m) => m.sortOrder)) + 1,
-      suggestedDrinkIds: String(form.get("suggestedDrinks") || "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      suggestedDrinkIds: suggestedIds,
       sizes,
       addOns: addons,
     };
@@ -715,10 +721,12 @@ export function AdminWorkspace() {
                   setSizes(it.sizes || []);
                   setAddons(it.addOns || []);
                   setImagePreview(it.imageUrl || "");
+                  setSuggestedIds(it.suggestedDrinkIds || []);
                   setModal("menu");
                 }}
                 onAdd={() => {
                   setEditingMenu(null);
+                  setSuggestedIds([]);
                   const firstCat = categories.find(
                     (c) => c.type === menuSection,
                   );
@@ -1124,13 +1132,63 @@ export function AdminWorkspace() {
                 </section>
                 <section className="form-section">
                   <h3>{lang === "am" ? "ተጨማሪ" : "Extras"}</h3>
-                  <label>
-                    Suggested drinks (comma separated drink ids)
-                    <input
-                      name="suggestedDrinks"
-                      defaultValue={editingMenu?.suggestedDrinkIds?.join(", ")}
+                  <button
+                    type="button"
+                    className="dp-open"
+                    onClick={() => setPickerOpen(true)}
+                  >
+                    <Plus size={18} />
+                    {t("suggestDrink")}
+                  </button>
+                  {suggestedDrinks.length > 0 && (
+                    <div className="dp-chips">
+                      {suggestedDrinks.map((d) => (
+                        <span key={d.id} className="dp-chip">
+                          {d.imageUrl ? (
+                            <img className="dp-thumb" src={d.imageUrl} alt="" />
+                          ) : (
+                            <span className="dp-thumb" />
+                          )}
+                          <span className="dp-chip-name">
+                            {lang === "am" && d.nameAm ? d.nameAm : d.nameEn}
+                          </span>
+                          <button
+                            type="button"
+                            className="dp-chip-x"
+                            aria-label={`${t("remove")} ${d.nameEn}`}
+                            onClick={() =>
+                              setSuggestedIds((current) =>
+                                current.filter((x) => x !== d.id),
+                              )
+                            }
+                          >
+                            <X size={16} />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {pickerOpen && (
+                    <DrinkPicker
+                      drinks={drinkItems}
+                      selectedIds={suggestedIds}
+                      lang={lang}
+                      labels={{
+                        title: t("suggestDrinks"),
+                        search: t("searchDrinks"),
+                        cancel: t("cancel"),
+                        add: t("add"),
+                        soldOut: t("soldOut"),
+                        empty: t("noDrinksFound"),
+                        close: t("close"),
+                      }}
+                      onConfirm={(ids) => {
+                        setSuggestedIds(ids);
+                        setPickerOpen(false);
+                      }}
+                      onClose={() => setPickerOpen(false)}
                     />
-                  </label>
+                  )}
                 </section>
                 </div>
                 {formError && (

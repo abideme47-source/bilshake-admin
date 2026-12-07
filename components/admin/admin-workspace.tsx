@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -15,6 +15,7 @@ import {
   CirclePlus,
   Clock3,
   FileImage,
+  Image as ImageIcon,
   MapPin,
   Minus,
   Pencil,
@@ -22,6 +23,7 @@ import {
   ReceiptText,
   Search,
   ShoppingBag,
+  Upload,
   UtensilsCrossed,
   X,
 } from "lucide-react";
@@ -130,6 +132,8 @@ type AdminMenuItem = {
   addOns: MenuOption[];
 };
 
+const NEW_CATEGORY = "__new__";
+
 export function AdminWorkspace() {
   const pathname = usePathname();
   const { language: lang, setLanguage: setLang, t } = useAdminLocale();
@@ -173,6 +177,11 @@ export function AdminWorkspace() {
   const [toast, setToast] = useState("");
   const [uploading, setUploading] = useState(false);
   const [imagePreview, setImagePreview] = useState("");
+  const [imageTap, setImageTap] = useState(false);
+  const [newCatMode, setNewCatMode] = useState(false);
+  const [newCatEn, setNewCatEn] = useState("");
+  const [newCatAm, setNewCatAm] = useState("");
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const subtotal = menu.reduce(
     (sum, item) => sum + item.price * (counts[item.id] || 0),
     0,
@@ -361,16 +370,64 @@ export function AdminWorkspace() {
     setEditingBanner(null);
     setImagePreview("");
     setUploading(false);
+    setImageTap(false);
+    setNewCatMode(false);
+    setNewCatEn("");
+    setNewCatAm("");
   };
   const saveMenu = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const nameEn = String(form.get("name") || "").trim();
     const price = Number(form.get("price"));
-    const categoryId = String(form.get("category") || "");
+    let categoryId = String(form.get("category") || "");
     const itemType: "food" | "drink" =
       categories.find((c) => c.id === categoryId)?.type ??
-      (menuType === "fasting" ? "food" : "food");
+      editingMenu?.type ??
+      menuSection;
+    if (newCatMode) {
+      const catNameEn = newCatEn.trim();
+      if (!catNameEn) {
+        setFormError(t("nameRequired"));
+        return;
+      }
+      const catNameAm = newCatAm.trim();
+      const existing = categories.find(
+        (c) =>
+          c.type === itemType &&
+          c.nameEn.trim().toLowerCase() === catNameEn.toLowerCase(),
+      );
+      if (existing) {
+        categoryId = existing.id;
+      } else {
+        try {
+          const catRes = await fetch("/api/admin/menu/categories", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              nameEn: catNameEn,
+              nameAm: catNameAm,
+              type: itemType,
+            }),
+          });
+          if (!catRes.ok) throw new Error("category");
+          const created = await catRes.json();
+          categoryId = String(created.id);
+          setCategories((current) => [
+            ...current,
+            {
+              id: categoryId,
+              nameEn: catNameEn,
+              nameAm: catNameAm,
+              type: itemType,
+            },
+          ]);
+        } catch {
+          setFormError(t("categoryCreateFailed"));
+          return;
+        }
+      }
+    }
     const body = {
       id: editingMenu?.id,
       nameEn,
@@ -384,7 +441,7 @@ export function AdminWorkspace() {
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean),
-      fasting: form.get("fasting") === "on",
+      fasting: menuType === "fasting",
       available: editingMenu ? editingMenu.available : true,
       sortOrder: editingMenu
         ? editingMenu.sortOrder
@@ -720,7 +777,7 @@ export function AdminWorkspace() {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="modal-panel">
+          <div className={`modal-panel${modal === "menu" ? " modal-panel--menu" : ""}`}>
             <div className="modal-header">
               <div>
                 <span className="eyebrow">
@@ -851,6 +908,7 @@ export function AdminWorkspace() {
             )}
             {modal === "menu" && (
               <form onSubmit={saveMenu} className="form-content menu-form">
+                <div className="menu-form-body">
                 <section className="form-section">
                   <h3>{lang === "am" ? "መሠረታዊ" : "Basics"}</h3>
                   <label>
@@ -883,17 +941,60 @@ export function AdminWorkspace() {
                 <section className="form-section">
                   <h3>{lang === "am" ? "ዋጋ እና አማራጭ" : "Price and options"}</h3>
                   <div className="form-grid menu-form-grid">
-                    <CategoryPicker
-                      categories={categories}
-                      value={selectedCategory}
-                      lang={lang}
-                      t={t}
-                      onChange={setSelectedCategory}
-                      onAdd={() => {
-                        setCategoryError(false);
-                        setCategoryDialog(true);
-                      }}
-                    />
+                    <div className="if-field">
+                      <span className="if-label" id="if-cat-label">
+                        {t("category")}
+                      </span>
+                      {newCatMode ? (
+                        <div className="if-newcat">
+                          <input
+                            className="field-control"
+                            autoFocus
+                            value={newCatEn}
+                            maxLength={60}
+                            placeholder={t("newCategoryName")}
+                            aria-labelledby="if-cat-label"
+                            onChange={(e) => {
+                              setNewCatEn(e.target.value);
+                              setFormError("");
+                            }}
+                          />
+                          <button
+                            type="button"
+                            className="if-icon-btn"
+                            aria-label={t("cancelNewCategory")}
+                            onClick={() => {
+                              setNewCatMode(false);
+                              setNewCatEn("");
+                              setNewCatAm("");
+                              setFormError("");
+                            }}
+                          >
+                            <X size={18} />
+                          </button>
+                        </div>
+                      ) : (
+                        <select
+                          className="field-control"
+                          aria-labelledby="if-cat-label"
+                          value={selectedCategory}
+                          onChange={(e) => {
+                            if (e.target.value === NEW_CATEGORY) {
+                              setNewCatMode(true);
+                              return;
+                            }
+                            setSelectedCategory(e.target.value);
+                          }}
+                        >
+                          {categories.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {lang === "am" && c.nameAm ? c.nameAm : c.nameEn}
+                            </option>
+                          ))}
+                          <option value={NEW_CATEGORY}>+ {t("addNew")}</option>
+                        </select>
+                      )}
+                    </div>
                     <input
                       type="hidden"
                       name="category"
@@ -911,6 +1012,17 @@ export function AdminWorkspace() {
                       />
                     </label>
                   </div>
+                  {newCatMode && (
+                    <label className="if-newcat-am">
+                      {t("categoryAmharic")}
+                      <input
+                        className="field-control"
+                        value={newCatAm}
+                        maxLength={60}
+                        onChange={(e) => setNewCatAm(e.target.value)}
+                      />
+                    </label>
+                  )}
                   <fieldset className="type-field">
                     <legend>{t("type")}</legend>
                     <div
@@ -954,46 +1066,73 @@ export function AdminWorkspace() {
                 </section>
                 <section className="form-section">
                   <h3>{lang === "am" ? "ምስል" : "Image"}</h3>
-                  <div className="photo-upload">
-                    <FileImage size={21} />
-                    <span>{t("uploadPhoto")}</span>
-                    {imagePreview && (
-                      <img
-                        src={imagePreview}
-                        alt=""
-                        className="upload-preview"
-                      />
+                  <div
+                    className={`if-image${imagePreview ? " has-image" : ""}${imageTap ? " tapped" : ""}`}
+                    onClick={() => {
+                      if (imagePreview) setImageTap((v) => !v);
+                    }}
+                  >
+                    {imagePreview ? (
+                      <>
+                        <img
+                          className="if-img"
+                          src={imagePreview}
+                          alt={editingMenu?.nameEn || ""}
+                        />
+                        <button
+                          type="button"
+                          className="if-change"
+                          disabled={uploading}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            fileInputRef.current?.click();
+                          }}
+                        >
+                          <ImageIcon size={16} />
+                          {t("changeImage")}
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="if-empty"
+                        disabled={uploading}
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        <Upload size={28} />
+                        <span className="if-empty-title">
+                          {t("uploadImage")}
+                        </span>
+                        <span className="if-empty-hint">{t("imageHint")}</span>
+                      </button>
                     )}
                     <input
+                      ref={fileInputRef}
                       type="file"
+                      hidden
                       accept="image/jpeg,image/png,image/webp"
-                      aria-label={t("uploadPhoto")}
+                      aria-label={t("uploadImage")}
                       onChange={(e) => {
                         const f = e.target.files?.[0];
+                        e.target.value = "";
+                        setImageTap(false);
                         if (f) uploadImage(f);
                       }}
                     />
-                    {uploading && <span>Uploading…</span>}
                   </div>
+                  {uploading && <p className="if-note">{t("uploading")}</p>}
                 </section>
-                 <section className="form-section">
-                   <h3>{lang === "am" ? "á‰°áŒ¨áˆ›áˆª" : "Extras"}</h3>
-                   <label>
-                     Suggested drinks (comma separated drink ids)
+                <section className="form-section">
+                  <h3>{lang === "am" ? "ተጨማሪ" : "Extras"}</h3>
+                  <label>
+                    Suggested drinks (comma separated drink ids)
                     <input
                       name="suggestedDrinks"
                       defaultValue={editingMenu?.suggestedDrinkIds?.join(", ")}
                     />
                   </label>
-                   <label className="check-row">
-                     <input
-                       type="checkbox"
-                       name="fasting"
-                       defaultChecked={editingMenu?.fasting}
-                     />
-                     {t("fasting")}
-                   </label>
-                 </section>
+                </section>
+                </div>
                 {formError && (
                   <p className="form-error" role="alert">
                     {formError}
